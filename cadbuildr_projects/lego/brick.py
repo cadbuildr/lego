@@ -15,6 +15,7 @@ from cadbuildr.foundation import (
 )
 
 from .constants import DEFAULT_LEGO_PALETTE, LEGO_DIMENSIONS
+from .interfaces import AntiStudTube, StudGrid
 
 
 class LegoBrick(Part):
@@ -105,9 +106,25 @@ class LegoBrick(Part):
         """Mating anchors at the brick center: `top` (stud side, +Z out),
         `bottom` (anti-stud side, mates onto studs), and `seat` (attachment
         frame at the base, +Z up — for grounding / side-by-side placement)."""
-        self.add_anchor(make_anchor("top", (0.0, 0.0, self.brick_height_mm)))
-        self.add_anchor(make_anchor("bottom", (0.0, 0.0, 0.0), z_down=True))
+        top = self.add_anchor(make_anchor("top", (0.0, 0.0, self.brick_height_mm)))
+        bottom = self.add_anchor(make_anchor("bottom", (0.0, 0.0, 0.0), z_down=True))
         self.add_anchor(make_anchor("seat", (0.0, 0.0, 0.0)))
+        self.add_interface(
+            StudGrid(
+                nx=self.n_length,
+                ny=self.n_width,
+                pitch=LEGO_DIMENSIONS.stud_pitch,
+            ),
+            top,
+        )
+        self.add_interface(
+            AntiStudTube(
+                nx=self.n_length,
+                ny=self.n_width,
+                pitch=LEGO_DIMENSIONS.stud_pitch,
+            ),
+            bottom,
+        )
 
     def _build_inner_tubes(self) -> None:
         """Underside that clutches studs (map §5, [S46]).

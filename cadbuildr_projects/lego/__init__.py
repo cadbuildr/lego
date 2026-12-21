@@ -1,8 +1,10 @@
 """LEGO-inspired primitives and assembly builders for CADbuildr projects."""
 
+from . import interfaces
 from .constants import LEGO_DIMENSIONS, LEGO_STORE_COLORS, DEFAULT_LEGO_PALETTE
 from .brick import LegoBrick
 from .interface import StudInterface
+from .interfaces import AntiStudTube, StudGrid, TechnicHole, TechnicPin
 from .assemblies import LegoRow, LegoFort
 from .minifig import (
     MINIFIG,
@@ -45,8 +47,13 @@ __all__ = [
     "DEFAULT_LEGO_PALETTE",
     "Beam",
     "Plate",
+    "AntiStudTube",
     "LegoBrick",
+    "StudGrid",
     "StudInterface",
+    "TechnicHole",
+    "TechnicPin",
+    "interfaces",
     "LegoRow",
     "LegoFort",
     "MINIFIG",
