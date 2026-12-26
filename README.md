@@ -1,68 +1,51 @@
-# cadbuildr_projects.lego
+# cadbuildr-projects-lego
 
-## Summary
+Build LEGO-compatible bricks, minifigures and brick scenes as Python CAD, snapped together stud by stud.
 
-LEGO-inspired primitives and assembly builders in the `cadbuildr_projects` namespace.
+Try it in your browser: [cadbuildr--cadbuildr-projects-lego.cadbuildr.io](https://cadbuildr--cadbuildr-projects-lego.cadbuildr.io).
 
-- `LegoBrick`: studs centred on the 8 mm grid; the underside clutches like
-  the real thing (LUGNET dimensions [S46] in `constants.py`): hollow tubes
-  OD 6.51 between every four studs on 2 x N bricks, 1.5 mm measured walls,
-  no guessed 1 x N pins (their diameter is unknown; pass `pin_diameter`).
-- `StudInterface` (stud-grid placement), `LegoRow`, `LegoFort`, `MatrixLegoArt`.
-- `Minifig(left_arm, right_arm, left_leg, right_leg, head_turn, ...)`: a
-  minifigure (hips, legs with anti-stud feet, trapezoid torso with a neck
-  stud and shoulder pins, L-shaped arms, C-clip hands for a 3.2 mm bar on
-  the wrist faces, head with a top stud), posed by revolute `connect`s
-  (degrees, positive = forward / to the figure's left). Named poses:
-  `Minifig(**MINIFIG_POSES["march"])` (`stand`, `wave`, `march`). Its
-  `bottom` anchor stands it on bricks like any brick:
-  `studs.on_top_of(Minifig(...), of=brick, at=(0, 0.5))`.
-
-Examples: `examples/fort.py`, `examples/minifig_on_brick.py` (waving on a
-2x4), `examples/minifig_marching.py` (second pose).
-
-## Tags
-
-cad, python, lego, assembly
-
-## Status
-
-yellow
-
-## Guidelines
-
-- Keep LEGO dimensions and stud spacing constants centralized, each with its
-  source (print-at-home map, `docs/strategy/ecosystems/print-at-home.md`).
-- Place bricks with `StudInterface` (foundation anchors + RigidJoints): relative `on_top_of`/`beside`, or absolute grid cells via `place(brick, at=(n_x, n_y, n_z))` with a `grid_origin` for centering. Never translate assemblies by hand.
-- Keep examples deterministic enough for snapshot and DAG checks.
-- Minifigure sizes live in `MINIFIG` (`minifig.py`), derived from the brick
-  module where they touch the grid (2 studs wide, feet on the stud pitch);
-  limbs are posed through `PivotPin` / `PivotHole` connects, never rotated
-  by hand; hands ride on the arms' `wrist` faces. A pose keeps one sole on
-  the soles' plane and none below it (a leg swung under ~36 deg forward or
-  ~50 deg back dips into the brick); `tests/test_minifig.py` checks it.
-
-## Dependencies
-
-### Upstream
-
-- cadbuildr-foundation
-
-### Downstream
-
-- (none)
-
-## Demo site
-
-Live at <https://cadbuildr--cadbuildr-projects-lego.cadbuildr.io>: the package
-runs in the browser (Pyodide) and the CADbuildr kernel API meshes the result.
-The source is in `github-io/`:
+## Install
 
 ```bash
-uv build --wheel
-cd github-io
-npm install
-npm run dev
+pip install "cadbuildr-projects-lego @ git+https://github.com/cadbuildr/cadbuildr-projects-lego.git"
 ```
 
-See `github-io/README.md` for how the site is built and published.
+## Example
+
+```python
+from cadbuildr.foundation import Assembly, show
+from cadbuildr_projects.lego import MINIFIG_POSES, LegoBrick, Minifig, StudInterface
+
+scene = Assembly()
+studs = StudInterface(scene)
+brick = studs.ground(LegoBrick(4, 2, color="bright_green"))
+studs.on_top_of(Minifig(**MINIFIG_POSES["wave"]), of=brick, at=(0, 0.5))
+show(scene)
+```
+
+## What's included
+
+- **Bricks** (`LegoBrick`): studs on the 8 mm grid and an
+  underside that clutches like the real part (hollow tubes on 2 x N bricks).
+- **Placement** (`StudInterface`): stack bricks with `on_top_of` / `beside`,
+  or put them on absolute grid cells with `place(brick, at=(x, y, z))`.
+- **Minifigures** (`Minifig`, `MINIFIG_POSES`): legs, torso, arms, C-clip
+  hands and head, posed by joint angles (`stand`, `wave`, `march`), standing
+  on studs like any brick.
+- **Builds** (`LegoRow`, `LegoFort`, `MatrixLegoArt`): rows, a fort, and
+  pixel art from a colour matrix.
+
+## Learn more
+
+- [`examples/fort.py`](examples/fort.py): a small fort of bricks
+- [`examples/minifig_on_brick.py`](examples/minifig_on_brick.py): a minifigure waving on a 2x4
+- [`examples/minifig_marching.py`](examples/minifig_marching.py): a second pose
+- Related: [cadbuildr-stdlib](https://hub.cadbuildr.com/projects/cadbuildr/stdlib)
+
+## Sources and limits
+
+Brick dimensions come from the LUGNET reference, cited in
+[`cadbuildr_projects/lego/constants.py`](cadbuildr_projects/lego/constants.py).
+The pins under 1 x N bricks are not modelled by default (their diameter is
+unpublished; pass `pin_diameter`). LEGO is a trademark of the LEGO Group,
+which does not sponsor or endorse this project.
